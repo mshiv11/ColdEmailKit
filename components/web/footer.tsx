@@ -123,6 +123,7 @@ export const Footer = ({ children, className, hideNewsletter, ...props }: Footer
           <NavLink href="/alternatives">Alternatives</NavLink>
           <NavLink href="/categories">Categories</NavLink>
           <NavLink href="/compare">Compare</NavLink>
+          <NavLink href="/deals">Black Friday Deals</NavLink>
 
           <NavLink href="/integrations">Integrations</NavLink>
         </Stack>

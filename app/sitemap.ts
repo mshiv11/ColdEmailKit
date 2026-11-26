@@ -8,6 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/tools",
+    "/deals",
     "/alternatives",
     "/categories",
     "/blog",
@@ -48,6 +49,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: tool.updatedAt,
     changeFrequency: "weekly" as const,
     priority: 0.9,
+  }))
+
+  // Deal pages for tools with active discounts
+  const discountedTools = await db.tool.findMany({
+    where: {
+      status: "Published",
+      OR: [
+        { AND: [{ discountAmount: { not: null } }, { discountAmount: { not: "" } }] },
+        { AND: [{ discountCode: { not: null } }, { discountCode: { not: "" } }] },
+      ],
+    },
+    select: {
+      slug: true,
+      updatedAt: true,
+    },
+  })
+
+  const dealRoutes = discountedTools.map(tool => ({
+    url: `${baseUrl}/deals/${tool.slug}`,
+    lastModified: tool.updatedAt,
+    changeFrequency: "weekly" as const,
+    priority: 0.85,
   }))
 
   // Categories
@@ -123,6 +146,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticRoutes,
     ...blogRoutes,
     ...toolRoutes,
+    ...dealRoutes,
     ...categoryRoutes,
     ...alternativeRoutes,
     ...comparisonRoutes,

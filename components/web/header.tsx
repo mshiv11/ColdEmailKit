@@ -111,6 +111,12 @@ const Header = ({ children, className, ...props }: HeaderProps) => {
                     <Icon name="lucide/columns-2" className="shrink-0 size-4 opacity-75" /> Compare
                   </NavLink>
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <NavLink href="/deals">
+                    <Icon name="lucide/square-percent" className="shrink-0 size-4 opacity-75" />{" "}
+                    Deals
+                  </NavLink>
+                </DropdownMenuItem>
                 {/* Temporarily hidden - Topics and Licenses sections
                 <DropdownMenuItem asChild>
                   <NavLink href="/topics">
@@ -176,6 +182,9 @@ const Header = ({ children, className, ...props }: HeaderProps) => {
           </NavLink>
           <NavLink href="/compare" className="text-base">
             Compare
+          </NavLink>
+          <NavLink href="/deals" className="text-base">
+            Deals
           </NavLink>
           {/* Temporarily hidden - Topics section
           <NavLink href="/topics" className="text-base">

@@ -10,9 +10,16 @@ type ToolListProps = ComponentProps<typeof Grid> & {
   tools: ToolMany[]
   adType?: AdType
   enableAds?: boolean
+  hrefPrefix?: string
 }
 
-const ToolList = ({ tools, adType = "Tools", enableAds = true, ...props }: ToolListProps) => {
+const ToolList = ({
+  tools,
+  adType = "Tools",
+  enableAds = true,
+  hrefPrefix,
+  ...props
+}: ToolListProps) => {
   return (
     <Grid {...props}>
       {tools.map((tool, order) => (
@@ -23,7 +30,7 @@ const ToolList = ({ tools, adType = "Tools", enableAds = true, ...props }: ToolL
             </Suspense>
           )}
 
-          <ToolCard tool={tool} style={{ order }} />
+          <ToolCard tool={tool} hrefPrefix={hrefPrefix} style={{ order }} />
         </Fragment>
       ))}
 

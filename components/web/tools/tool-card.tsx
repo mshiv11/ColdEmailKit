@@ -24,9 +24,20 @@ type ToolCardProps = ComponentProps<typeof Card> & {
    * Disables the view transition.
    */
   isRelated?: boolean
+
+  /**
+   * Optional base path for tool card links (defaults to "/tools").
+   */
+  hrefPrefix?: string
 }
 
-const ToolCard = ({ className, tool, isRelated, ...props }: ToolCardProps) => {
+const ToolCard = ({
+  className,
+  tool,
+  isRelated,
+  hrefPrefix = "/tools",
+  ...props
+}: ToolCardProps) => {
   const hasMoreInfo = tool.description || !!tool.alternatives.length
   const lastCommitDate =
     tool.lastCommitDate && formatDistanceToNowStrict(tool.lastCommitDate, { addSuffix: true })
@@ -54,7 +65,7 @@ const ToolCard = ({ className, tool, isRelated, ...props }: ToolCardProps) => {
 
   return (
     <Card asChild {...props}>
-      <Link href={`/tools/${tool.slug}`}>
+      <Link href={`${hrefPrefix}/${tool.slug}`}>
         <CardHeader wrap={false}>
           <Favicon src={tool.faviconUrl} title={tool.name} />
 
