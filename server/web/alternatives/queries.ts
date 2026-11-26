@@ -1,12 +1,9 @@
 import { performance } from "node:perf_hooks"
 import { type Prisma, ToolStatus } from "@prisma/client"
-import type { SearchSimilarDocumentsParams } from "meilisearch"
 import { unstable_cacheLife as cacheLife, unstable_cacheTag as cacheTag } from "next/cache"
 import { alternativeManyPayload, alternativeOnePayload } from "~/server/web/alternatives/payloads"
 import type { FilterSchema } from "~/server/web/shared/schema"
 import { db } from "~/services/db"
-import { getMeiliIndex } from "~/services/meilisearch"
-import { tryCatch } from "~/utils/helpers"
 
 export const searchAlternatives = async (
   search: FilterSchema,
@@ -59,42 +56,33 @@ export const searchAlternatives = async (
   return { alternatives, totalCount, pageCount }
 }
 
-export const findRelatedAlternativeIds = async ({
-  id,
-  ...params
-}: SearchSimilarDocumentsParams) => {
+export const findRelatedAlternativeIds = async ({ id }: { id: string }) => {
   "use cache"
 
   cacheTag(`related-alternative-ids-${id}`)
   cacheLife("days")
 
-  const { data, error } = await tryCatch(
-    getMeiliIndex("alternatives").searchSimilarDocuments<{ id: string }>({
-      id,
-      limit: 6,
-      embedder: "openAi",
-      attributesToRetrieve: ["id"],
-      rankingScoreThreshold: 0.6,
-      ...params,
-    }),
-  )
+  const related = await db.alternative.findMany({
+    where: {
+      id: { not: id },
+      tools: { some: { status: ToolStatus.Published } },
+    },
+    select: { id: true },
+    orderBy: { pageviews: "desc" },
+    take: 6,
+  })
 
-  if (error) {
-    console.error(error)
-    return []
-  }
-
-  return data.hits.map(hit => hit.id)
+  return related.map(a => a.id)
 }
 
-export const findRelatedAlternatives = async ({ id, ...params }: SearchSimilarDocumentsParams) => {
+export const findRelatedAlternatives = async ({ id }: { id: string }) => {
   "use cache"
 
   cacheTag(`related-alternatives-${id}`)
   cacheLife("days")
 
-  // Find related alternative ids in MeiliSearch
-  const ids = await findRelatedAlternativeIds({ id, ...params })
+  const ids = await findRelatedAlternativeIds({ id })
+  if (!ids.length) return []
 
   return await db.alternative.findMany({
     where: { id: { in: ids } },

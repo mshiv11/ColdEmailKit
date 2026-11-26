@@ -14,8 +14,9 @@ export const metadata: Metadata = {
 }
 
 export default async function ComparePage() {
-  // Only show comparisons that have been explicitly created by admin (have FAQs)
-  const comparisons = await findAllComparisonPairs()
+  // Only show published comparisons on the public compare hub
+  const allComparisons = await findAllComparisonPairs()
+  const comparisons = allComparisons.filter(pair => pair.status === "Published")
 
   return (
     <div className="flex flex-col gap-12">

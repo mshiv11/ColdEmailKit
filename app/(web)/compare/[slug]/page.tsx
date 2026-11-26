@@ -93,10 +93,18 @@ export const generateMetadata = async ({ params }: PageProps): Promise<Metadata>
     "best cold email tool",
   ]
 
+  const isPublishedComparison = comparisonData?.status === "Published"
+
   return {
     title,
     description,
     keywords,
+    ...(!isPublishedComparison && {
+      robots: {
+        index: false,
+        follow: true,
+      },
+    }),
     alternates: { ...metadataConfig.alternates, canonical: url },
     openGraph: {
       ...metadataConfig.openGraph,
@@ -170,10 +178,6 @@ export default async function ComparisonPage({ params }: PageProps) {
     ),
   ])
 
-  if (!comparisonData || comparisonData.status !== "Published") {
-    notFound()
-  }
-
   const verdict = comparisonData?.verdict
   const customTitle =
     comparisonData?.customTitle || `${tool1.name} vs ${tool2.name}: Full Comparison (2026)`
@@ -219,12 +223,12 @@ export default async function ComparisonPage({ params }: PageProps) {
           <div className="mt-4 flex flex-wrap justify-center items-center gap-4 text-sm text-muted-foreground">
             Written by ColdEmailKit Editorial
             <span className="hidden sm:inline-block border-l h-4" />
-            <span>
-              Updated on{" "}
-              {new Date(
-                comparisonData.updatedAt || comparisonData.createdAt || Date.now(),
-              ).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-            </span>
+              <span>
+                Updated on{" "}
+                {new Date(
+                  comparisonData?.updatedAt || comparisonData?.createdAt || Date.now(),
+                ).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+              </span>
           </div>
         </div>
 

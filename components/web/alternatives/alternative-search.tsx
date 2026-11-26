@@ -1,6 +1,7 @@
 "use client"
 
-import type { ComponentProps } from "react"
+import { useDebouncedValue } from "@mantine/hooks"
+import { type ComponentProps, useEffect, useState } from "react"
 import { Icon } from "~/components/common/icon"
 import { Input } from "~/components/common/input"
 import {
@@ -20,6 +21,19 @@ export type AlternativeSearchProps = ComponentProps<typeof Stack> & {
 
 export const AlternativeSearch = ({ className, placeholder, ...props }: AlternativeSearchProps) => {
   const { filters, isLoading, updateFilters } = useFilters()
+  const [inputValue, setInputValue] = useState(filters.q || "")
+  const [debouncedQuery] = useDebouncedValue(inputValue, 300)
+
+  useEffect(() => {
+    setInputValue(filters.q || "")
+  }, [filters.q])
+
+  useEffect(() => {
+    const trimmed = debouncedQuery.trim()
+    if (trimmed !== (filters.q || "")) {
+      updateFilters({ q: trimmed || null })
+    }
+  }, [debouncedQuery])
 
   const sortOptions = [
     { value: "default", label: "Trending" },
@@ -42,8 +56,8 @@ export const AlternativeSearch = ({ className, placeholder, ...props }: Alternat
 
         <Input
           size="lg"
-          value={filters.q || ""}
-          onChange={e => updateFilters({ q: e.target.value })}
+          value={inputValue}
+          onChange={e => setInputValue(e.target.value)}
           placeholder={placeholder || "Search alternatives..."}
           className="pl-10"
         />

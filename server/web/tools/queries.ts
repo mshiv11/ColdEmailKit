@@ -1,6 +1,5 @@
 import { performance } from "node:perf_hooks"
 import { type Prisma, ToolStatus } from "@prisma/client"
-import type { SearchSimilarDocumentsParams } from "meilisearch"
 import { unstable_cacheLife as cacheLife, unstable_cacheTag as cacheTag } from "next/cache"
 import type { FilterSchema } from "~/server/web/shared/schema"
 import {
@@ -9,8 +8,6 @@ import {
   toolOnePayload,
 } from "~/server/web/tools/payloads"
 import { db } from "~/services/db"
-import { getMeiliIndex } from "~/services/meilisearch"
-import { tryCatch } from "~/utils/helpers"
 
 export const searchTools = async (search: FilterSchema, where?: Prisma.ToolWhereInput) => {
   "use cache"
@@ -47,6 +44,9 @@ export const searchTools = async (search: FilterSchema, where?: Prisma.ToolWhere
       { name: { contains: q, mode: "insensitive" } },
       { tagline: { contains: q, mode: "insensitive" } },
       { description: { contains: q, mode: "insensitive" } },
+      { slug: { contains: q, mode: "insensitive" } },
+      { alternatives: { some: { name: { contains: q, mode: "insensitive" } } } },
+      { categories: { some: { name: { contains: q, mode: "insensitive" } } } },
     ]
   }
 
@@ -70,44 +70,57 @@ export const searchTools = async (search: FilterSchema, where?: Prisma.ToolWhere
   return { tools, totalCount, pageCount }
 }
 
-export const findRelatedToolIds = async ({ id, ...params }: SearchSimilarDocumentsParams) => {
+export const findRelatedToolIds = async ({ id }: { id: string }) => {
   "use cache"
 
   cacheTag(`related-tool-ids-${id}`)
   cacheLife("days")
 
-  const { data, error } = await tryCatch(
-    getMeiliIndex("tools").searchSimilarDocuments<{ id: string }>({
-      id,
-      limit: 3,
-      embedder: "openAi",
-      attributesToRetrieve: ["id"],
-      rankingScoreThreshold: 0.7,
-      filter: ["status = 'Published'"],
-      ...params,
-    }),
-  )
+  const tool = await db.tool.findUnique({
+    where: { id },
+    select: {
+      categories: { select: { slug: true } },
+      alternatives: { select: { slug: true } },
+    },
+  })
 
-  if (error) {
-    console.error(error)
-    return []
-  }
+  if (!tool) return []
 
-  return data.hits.map(hit => hit.id)
+  const categorySlugs = tool.categories.map(c => c.slug)
+  const alternativeSlugs = tool.alternatives.map(a => a.slug)
+
+  const related = await db.tool.findMany({
+    where: {
+      status: ToolStatus.Published,
+      id: { not: id },
+      OR: [
+        ...(alternativeSlugs.length ? [{ slug: { in: alternativeSlugs } }] : []),
+        ...(categorySlugs.length
+          ? [{ categories: { some: { slug: { in: categorySlugs } } } }]
+          : []),
+      ],
+    },
+    select: { id: true },
+    orderBy: [{ isFeatured: "desc" }, { score: "desc" }],
+    take: 3,
+  })
+
+  return related.map(t => t.id)
 }
 
-export const findRelatedTools = async ({ id, ...params }: SearchSimilarDocumentsParams) => {
+export const findRelatedTools = async ({ id }: { id: string }) => {
   "use cache"
 
   cacheTag(`related-tools-${id}`)
   cacheLife("days")
 
-  // Find related tool ids in MeiliSearch
-  const ids = await findRelatedToolIds({ id, ...params })
+  const ids = await findRelatedToolIds({ id })
+  if (!ids.length) return []
 
   return await db.tool.findMany({
     where: { id: { in: ids } },
     select: toolManyPayload,
+    orderBy: [{ isFeatured: "desc" }, { score: "desc" }],
   })
 }
 

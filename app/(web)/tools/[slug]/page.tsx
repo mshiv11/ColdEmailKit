@@ -432,15 +432,17 @@ export default async function ToolPage(props: PageProps) {
       </Section>
 
       {/* Related */}
-      <Suspense
-        fallback={
-          <Listing title={`Alternatives similar to ${tool.name}:`}>
-            <ToolListSkeleton count={3} />
-          </Listing>
-        }
-      >
-        <RelatedTools tool={tool} />
-      </Suspense>
+      <div id="related-alternatives" className="scroll-mt-24">
+        <Suspense
+          fallback={
+            <Listing title={`Alternatives similar to ${tool.name}:`}>
+              <ToolListSkeleton count={3} />
+            </Listing>
+          }
+        >
+          <RelatedTools tool={tool} />
+        </Suspense>
+      </div>
 
       {/* JSON-LD */}
       <script {...jsonLdScriptProps(jsonLd)} />

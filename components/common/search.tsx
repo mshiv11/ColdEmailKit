@@ -251,11 +251,14 @@ export const Search = () => {
           name="Alternatives"
           items={alternatives?.hits}
           onItemSelect={navigateTo}
-          getHref={({ slug }) => `${isAdminPath ? "/admin" : ""}/alternatives/${slug}`}
-          renderItemDisplay={({ name, faviconUrl }) => (
+          getHref={({ slug, href }) =>
+            isAdminPath ? `/admin/alternatives/${slug}` : href || `/alternatives/${slug}`
+          }
+          renderItemDisplay={({ name, faviconUrl, subtitle }) => (
             <>
               {faviconUrl && <img src={faviconUrl} alt="" width={16} height={16} />}
               <span className="flex-1 truncate">{name}</span>
+              {subtitle && <span className="opacity-50 text-xs">{subtitle}</span>}
             </>
           )}
         />
