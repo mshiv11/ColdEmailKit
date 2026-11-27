@@ -710,3 +710,9 @@ model ComparisonCandidate {
 
   @@index([impressions90d])
 }
+
+model SiteSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}

@@ -6,7 +6,6 @@ import { ToolListingSkeleton } from "~/components/web/tools/tool-listing"
 import { ToolQuery } from "~/components/web/tools/tool-query"
 import { Breadcrumbs } from "~/components/web/ui/breadcrumbs"
 import { Intro, IntroDescription, IntroTitle } from "~/components/web/ui/intro"
-import { config } from "~/config"
 import { metadataConfig } from "~/config/metadata"
 import {
   generateCollectionPageSchema,
@@ -14,12 +13,10 @@ import {
   jsonLdScriptProps,
   wrapInGraph,
 } from "~/lib/schemas"
+import { getDealsPageSettings } from "~/server/web/settings/queries"
 import { findTools } from "~/server/web/tools/queries"
 
 export const revalidate = 604800 // Cache for 7 days (on-demand revalidation via revalidateTag handles freshness)
-
-const TITLE = "Black Friday deals on Sales Tools"
-const DESCRIPTION = `Save on top cold email, lead generation, and sales outreach software with verified Black Friday deals and exclusive coupon codes on ${config.site.name}.`
 
 const dealsWhere: Prisma.ToolWhereInput = {
   OR: [
@@ -28,19 +25,23 @@ const dealsWhere: Prisma.ToolWhereInput = {
   ],
 }
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  keywords: [
-    "black friday sales tools",
-    "black friday cold email deals",
-    "sales tools deals",
-    "cold email software discounts",
-    "saas black friday deals",
-    "promo codes",
-  ],
-  alternates: { ...metadataConfig.alternates, canonical: "/deals" },
-  openGraph: { ...metadataConfig.openGraph, url: "/deals" },
+export const generateMetadata = async (): Promise<Metadata> => {
+  const { title, description } = await getDealsPageSettings()
+
+  return {
+    title,
+    description,
+    keywords: [
+      "black friday sales tools",
+      "black friday cold email deals",
+      "sales tools deals",
+      "cold email software discounts",
+      "saas black friday deals",
+      "promo codes",
+    ],
+    alternates: { ...metadataConfig.alternates, canonical: "/deals" },
+    openGraph: { ...metadataConfig.openGraph, url: "/deals", title, description },
+  }
 }
 
 type PageProps = {
@@ -48,11 +49,14 @@ type PageProps = {
 }
 
 export default async function DealsPage(props: PageProps) {
-  const tools = await findTools({
-    where: dealsWhere,
-    orderBy: [{ isFeatured: "desc" }, { score: "desc" }],
-    take: 10,
-  })
+  const [{ title, description }, tools] = await Promise.all([
+    getDealsPageSettings(),
+    findTools({
+      where: dealsWhere,
+      orderBy: [{ isFeatured: "desc" }, { score: "desc" }],
+      take: 10,
+    }),
+  ])
 
   const breadcrumbItems = [
     {
@@ -62,16 +66,16 @@ export default async function DealsPage(props: PageProps) {
   ]
 
   const itemListSchema = generateItemListSchema(tools, {
-    name: TITLE,
-    description: DESCRIPTION,
+    name: title,
+    description,
     url: "/deals",
     itemType: "SoftwareApplication",
     maxItems: 10,
   })
 
   const collectionPageSchema = generateCollectionPageSchema({
-    name: TITLE,
-    description: DESCRIPTION,
+    name: title,
+    description,
     url: "/deals",
     numberOfItems: tools.length,
     mainEntity: itemListSchema,
@@ -84,8 +88,8 @@ export default async function DealsPage(props: PageProps) {
       <Breadcrumbs items={breadcrumbItems} />
 
       <Intro>
-        <IntroTitle>{TITLE}</IntroTitle>
-        <IntroDescription className="max-w-2xl">{DESCRIPTION}</IntroDescription>
+        <IntroTitle>{title}</IntroTitle>
+        <IntroDescription className="max-w-2xl">{description}</IntroDescription>
       </Intro>
 
       <Suspense fallback={<ToolListingSkeleton />}>

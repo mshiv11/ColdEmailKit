@@ -101,6 +101,12 @@ export const Sidebar = () => {
         undefined, // Separator
 
         {
+          title: "Deals Settings",
+          href: "/admin/settings",
+          prefix: <Icon name="lucide/square-percent" />,
+        },
+
+        {
           title: "API Keys",
           href: "/admin/api-keys",
           prefix: <Icon name="lucide/shield-half" />,
