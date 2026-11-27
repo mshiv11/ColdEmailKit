@@ -134,6 +134,8 @@ const Header = ({ children, className, ...props }: HeaderProps) => {
 
             <NavLink href="/alternatives">Alternatives</NavLink>
 
+            <NavLink href="/deals">Deals</NavLink>
+
             <NavLink href="/advertise">Advertise</NavLink>
           </nav>
 
@@ -174,6 +176,9 @@ const Header = ({ children, className, ...props }: HeaderProps) => {
           <NavLink href="/alternatives" className="text-base">
             Alternatives
           </NavLink>
+          <NavLink href="/deals" className="text-base">
+            Deals
+          </NavLink>
           <NavLink href="/categories" className="text-base">
             Categories
           </NavLink>
@@ -182,9 +187,6 @@ const Header = ({ children, className, ...props }: HeaderProps) => {
           </NavLink>
           <NavLink href="/compare" className="text-base">
             Compare
-          </NavLink>
-          <NavLink href="/deals" className="text-base">
-            Deals
           </NavLink>
           {/* Temporarily hidden - Topics section
           <NavLink href="/topics" className="text-base">
