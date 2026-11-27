@@ -1,22 +1,14 @@
-import Image from "next/image"
 import { headers } from "next/headers"
+import Image from "next/image"
 import type { ComponentProps } from "react"
 import { Badge } from "~/components/common/badge"
 import { Button } from "~/components/common/button"
 import { Card } from "~/components/common/card"
 import { Link } from "~/components/common/link"
 import { Container } from "~/components/web/ui/container"
+import { getPageTypeFromPathname } from "~/lib/ads"
 import { findAd } from "~/server/web/ads/queries"
 import { cx } from "~/utils/cva"
-
-const getPageTypeFromPathname = (path: string) => {
-  if (path === "/") return "home"
-  if (path.startsWith("/categories")) return "category"
-  if (path.startsWith("/tools")) return "tool"
-  if (path.startsWith("/blog")) return "blog"
-  if (path.startsWith("/alternatives")) return "alternatives"
-  return "other"
-}
 
 export const AdBanner = async ({ className, ...props }: ComponentProps<typeof Card>) => {
   const headerList = await headers()
@@ -30,9 +22,9 @@ export const AdBanner = async ({ className, ...props }: ComponentProps<typeof Ca
       OR: [
         { displayPages: { has: pageType } },
         { displayPages: { has: "all" } },
-        { displayPages: { equals: [] } }
-      ]
-    }
+        { displayPages: { equals: [] } },
+      ],
+    },
   })
 
   if (!ad) {

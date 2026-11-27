@@ -1,13 +1,17 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { getRandomString, isValidUrl } from "@primoui/utils"
+import type { Ad } from "@prisma/client"
+import { AdType } from "@prisma/client"
 import { useRouter } from "next/navigation"
-import { type ComponentProps } from "react"
+import type { ComponentProps } from "react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { useServerAction } from "zsa-react"
-import { AdActions } from "./ad-actions"
+import { generateFavicon } from "~/actions/media"
 import { Button } from "~/components/common/button"
+import { Checkbox } from "~/components/common/checkbox"
 import {
   Form,
   FormControl,
@@ -29,14 +33,10 @@ import {
 } from "~/components/common/select"
 import { Stack } from "~/components/common/stack"
 import { TextArea } from "~/components/common/textarea"
-import { Checkbox } from "~/components/common/checkbox"
 import { upsertAd } from "~/server/admin/ads/actions"
-import { adFormSchema, type AdFormSchema } from "~/server/admin/ads/schema"
+import { type AdFormSchema, adFormSchema } from "~/server/admin/ads/schema"
 import { cx } from "~/utils/cva"
-import type { Ad } from "@prisma/client"
-import { AdType } from "@prisma/client"
-import { generateFavicon } from "~/actions/media"
-import { getRandomString, isValidUrl } from "@primoui/utils"
+import { AdActions } from "./ad-actions"
 
 type AdFormProps = ComponentProps<"form"> & {
   ad?: Ad | null
@@ -61,13 +61,19 @@ const TARGET_PAGES = [
   { id: "tool", label: "Tool Detail Pages (/tools/*)" },
   { id: "blog", label: "Blog Pages (/blog/*)" },
   { id: "alternatives", label: "Alternatives Pages (/alternatives/*)" },
+  { id: "deals", label: "Deals Pages (/deals/*)" },
+  { id: "integrations", label: "Integrations Pages (/integrations/*)" },
 ]
 
 export function AdForm({ children, className, title, ad, ...props }: AdFormProps) {
   const router = useRouter()
 
-  const defaultStartsAt = ad?.startsAt ? new Date(ad.startsAt).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16)
-  const defaultEndsAt = ad?.endsAt ? new Date(ad.endsAt).toISOString().slice(0, 16) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16)
+  const defaultStartsAt = ad?.startsAt
+    ? new Date(ad.startsAt).toISOString().slice(0, 16)
+    : new Date().toISOString().slice(0, 16)
+  const defaultEndsAt = ad?.endsAt
+    ? new Date(ad.endsAt).toISOString().slice(0, 16)
+    : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16)
 
   const form = useForm<AdFormSchema>({
     resolver: zodResolver(adFormSchema),
@@ -204,13 +210,17 @@ export function AdForm({ children, className, title, ad, ...props }: AdFormProps
                     src={field.value}
                     alt="Favicon Preview"
                     className="size-8 border box-content rounded-md object-contain p-0.5 bg-background"
-                    onError={(e) => {
+                    onError={e => {
                       e.currentTarget.src = "/favicon.png"
                     }}
                   />
                 )}
                 <FormControl>
-                  <Input placeholder="Leave empty to use website favicon" {...field} value={field.value ?? ""} />
+                  <Input
+                    placeholder="Leave empty to use website favicon"
+                    {...field}
+                    value={field.value ?? ""}
+                  />
                 </FormControl>
               </Stack>
               <FormMessage />
@@ -315,7 +325,7 @@ export function AdForm({ children, className, title, ad, ...props }: AdFormProps
                       <Checkbox
                         id={`page-${page.id}`}
                         checked={isChecked}
-                        onCheckedChange={(checked) => {
+                        onCheckedChange={checked => {
                           const val = field.value || []
                           if (checked) {
                             field.onChange([...val, page.id])
@@ -324,7 +334,10 @@ export function AdForm({ children, className, title, ad, ...props }: AdFormProps
                           }
                         }}
                       />
-                      <label htmlFor={`page-${page.id}`} className="text-sm font-medium leading-none cursor-pointer">
+                      <label
+                        htmlFor={`page-${page.id}`}
+                        className="text-sm font-medium leading-none cursor-pointer"
+                      >
                         {page.label}
                       </label>
                     </div>

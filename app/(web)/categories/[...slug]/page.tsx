@@ -30,7 +30,7 @@ import {
 } from "~/server/web/categories/queries"
 import { findTools } from "~/server/web/tools/queries"
 
-export const revalidate = 604800 // Cache for 7 days (on-demand revalidation via revalidateTag handles freshness)
+export const revalidate = 3600 // Cache for 1 hour (on-demand revalidation via revalidateTag handles freshness)
 
 type PageProps = {
   params: Promise<{ slug: string[] }>
